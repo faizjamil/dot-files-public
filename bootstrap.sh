@@ -91,8 +91,8 @@ then
     ' | sudo tee /etc/apt/preferences.d/mozilla 
     # we are using firefox from official mozilla repo
     echo "removing unneeded packages"
-    sudo apt-get remove -y firefox transmission-gtk mintchat thunderbird thingy rhythmbox sticky hypnotix
-    echo "firefox, thunderbird, transmission, matrix, thingy, rhythmbox, sticky, and hypnotix have been removed"
+    sudo apt-get remove -y firefox transmission-gtk mintchat thunderbird thingy rhythmbox sticky hypnotix xepub fingwit drawing
+    echo "firefox, thunderbird, transmission, matrix, thingy, rhythmbox, sticky, hypnotix, xepub, fingwit, and drawing have been removed"
     echo "removing libreoffice"
     sudo apt-get remove -y --purge "libreoffice*"
     sudo apt-get clean -y
