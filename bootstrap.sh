@@ -59,23 +59,20 @@ then
 fi
 
 DISTRO=$(checkDistro)
+FLATPAKS_TO_INSTALL=(us.zoom.Zoom com.slack.Slack com.discordapp.Discord org.prismlauncher.PrismLauncher com.github.tchx84.Flatseal dev.ftb.ftb-app io.github.mpc_qt.mpc-qt md.obsidian.Obsidian)
+
 if [[ ! $DISTRO = "ubuntu_wsl" ]]
 then
-  PACKAGES_TO_INSTALL+=(firefox vlc steam filezilla qbittorrent konsole mullvad-vpn)
+  PACKAGES_TO_INSTALL+=(firefox vlc steam filezilla qbittorrent konsole)
   if [[ $DISTRO = "ubuntu" || $DISTRO = "debian" ]]
   then 
-    PACKAGES_TO_INSTALL+=(code fonts-liberation fonts-atkinson-hyperlegible-next fonts-atkinson-hyperlegible fonts-noto fontconfig)
+    PACKAGES_TO_INSTALL+=(code fonts-liberation fonts-atkinson-hyperlegible-next fonts-atkinson-hyperlegible fonts-noto fontconfig keepassxc konsole)
     echo "Adding repo for VS Code"
     echo "code code/add-microsoft-repo boolean true" | sudo debconf-set-selections
     echo "VS Code repo added"
-
-    echo "Adding repo for Mullvad"
-    # Download the Mullvad signing key
-    sudo curl -fsSLo /usr/share/keyrings/mullvad-keyring.asc https://repository.mullvad.net/deb/mullvad-keyring.asc
-    # Add the Mullvad repository server to apt
-    echo "deb [signed-by=/usr/share/keyrings/mullvad-keyring.asc arch=$( dpkg --print-architecture )] https://repository.mullvad.net/deb/stable stable main" | sudo tee /etc/apt/sources.list.d/mullvad.list
-    echo "Mullvad repo added"
-
+    echo "Adding PPA for KeepassXC"
+    sudo add-apt-repository -y ppa:phoerious/keepassxc
+    echo "PPA for KeepassXC added"
     echo "Adding repo for Firefox"
     # from: https://support.mozilla.org/en-US/kb/install-firefox-linux#w_install-firefox-deb-package-for-debian-based-distributions-recommended
     # 1. Create a directory to store APT repository keys if it doesn't exist: 
@@ -124,7 +121,7 @@ then
 
   elif [[ $DISTRO = "fedora" ]]
   then
-    
+    FLATPAKS_TO_INSTALL+=(org.keepassxc.KeePassXC)
     PACKAGES_TO_INSTALL+=(util-linux-user redshift-gtk liberation-fonts cabextract xorg-x11-font-utils fontconfig google-noto-fonts-all atkinson-hyperlegible-mono-fonts atkinson-hyperlegible-next-fonts fonts-croscore)
 
     echo "Enabling the Free and Nonfree RPM Fusion repos"
@@ -142,11 +139,6 @@ then
     echo -e "[code]\nname=Visual Studio Code\nbaseurl=https://packages.microsoft.com/yumrepos/vscode\nenabled=1\nautorefresh=1\ntype=rpm-md\ngpgcheck=1\ngpgkey=https://packages.microsoft.com/keys/microsoft.asc" | sudo tee /etc/yum.repos.d/vscode.repo > /dev/null
     echo "Repo for VS Code added"
 
-    echo "Adding repo for mullvad VPN"
-    # Fedora 41 and newer
-    # Add the Mullvad repository server to dnf
-    sudo dnf config-manager addrepo --from-repofile=https://repository.mullvad.net/rpm/stable/mullvad.repo
-    echo "Repo for mullvad VPN added"
     echo "Removing libreoffice"
     sudo dnf group remove -y libreoffice
     sudo dnf remove -y libreoffice*
@@ -195,7 +187,8 @@ then
     echo "All specified native packages installed"
   elif [[ $DISTRO = "arch" ]]
   then
-    PACKAGES_TO_INSTALL_ARCH+=(zsh fzf bat eza tealdeer ripgrep micro fwupd lightdm lightdm-slick-greeter cinnamon xed xviewer xreader nftables ttf-croscore ttf-noto otf-atkinson-hyperlegible unzip ttf-liberation mesa vulkan-radeon lib32-mesa lib32-vulkan-radeon pacman-contrib reflector chrony tuned sbctl earlyoom flatpak firefox vlc steam filezilla qbittorrent konsole mullvad-vpn)
+    FLATPAKS_TO_INSTALL+=(org.keepassxc.KeePassXC)
+    PACKAGES_TO_INSTALL_ARCH+=(zsh fzf bat eza tealdeer ripgrep micro fwupd lightdm lightdm-slick-greeter cinnamon xed xviewer xreader nftables ttf-croscore ttf-noto otf-atkinson-hyperlegible unzip ttf-liberation mesa vulkan-radeon lib32-mesa lib32-vulkan-radeon pacman-contrib reflector chrony tuned sbctl earlyoom flatpak firefox vlc steam filezilla qbittorrent konsole)
     echo "Installing all specified native packages"
     for PACKAGE in "${PACKAGES_TO_INSTALL_ARCH[@]}"
     do 
@@ -227,7 +220,6 @@ then
   echo -e "\n Adding Flathub remote to Flatpak \n"
   flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
   echo "Flathub remote added to Flatpak"
-  FLATPAKS_TO_INSTALL=(us.zoom.Zoom com.slack.Slack com.discordapp.Discord org.keepassxc.KeePassXC org.prismlauncher.PrismLauncher com.github.tchx84.Flatseal dev.ftb.ftb-app io.github.mpc_qt.mpc-qt md.obsidian.Obsidian)
 
   echo "Installing all specified flatpaks"
   for FLATPAK in "${FLATPAKS_TO_INSTALL[@]}"
@@ -271,7 +263,11 @@ echo "oh-my-zsh installed"
 rm ~/.zshrc
 
 # if apt is on system
-if [[ $DISTRO = "ubuntu_wsl" || $DISTRO = "ubuntu" || $DISTRO = "debian" ]]
+if [[ $DISTRO = "ubuntu_wsl" ]]
+then
+  ln -s ~/repos/dot-files-public/.dotfiles/apt_wsl2.zshrc ~/.zshrc
+  echo "symlink to .zshrc created"
+elif [[ $DISTRO = "ubuntu" || $DISTRO = "debian" ]]
 then
   ln -s ~/repos/dot-files-public/.dotfiles/apt.zshrc ~/.zshrc
   echo "symlink to .zshrc created"
